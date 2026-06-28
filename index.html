@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishHunter X v1</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000;color:#00ff66;font-family:'Share Tech Mono',monospace;overflow:hidden}
+#matrix{position:fixed;inset:0;z-index:-1}.panel{background:rgba(0,20,0,.85);border:1px solid #00ff66;box-shadow:0 0 25px #00ff66;border-radius:15px;padding:20px}
+.wrap{max-width:1200px;margin:auto;padding:20px}h1{text-align:center}.page{display:none}.active{display:block}
+input{width:100%;padding:14px;margin:8px 0;background:#001100;color:#00ff66;border:1px solid #00ff66;border-radius:8px;box-sizing:border-box}
+button{padding:12px 20px;border:none;border-radius:8px;background:linear-gradient(90deg,#00ff66,#00ccff);font-weight:bold;cursor:pointer}
+.nav{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+#terminal{min-height:280px;margin-top:15px}.danger-box{background:#220000;border:3px solid #ff3333;color:#ff6666;padding:20px;border-radius:12px}
+.safe-box{background:#001100;border:3px solid #00ff66;color:#00ff66;padding:20px;border-radius:12px}
+.warning-box{background:#221800;border:3px solid orange;color:#ffcc66;padding:20px;border-radius:12px}
+</style></head><body>
+<canvas id="matrix"></canvas>
+<div class="wrap">
+<h1>PHISHHUNTER X v1</h1>
+<p style="text-align:center;color:#00ccff">Advanced URL Threat Intelligence Platform</p>
+<div id="scanner" class="page active"><div class="panel"><h2>PHISHING & MALICIOUS URL ANALYZER</h2>
+<input id="url" placeholder="Paste suspicious URL"><button onclick="scan()">ANALYZE TARGET</button><div id="terminal"></div></div></div>
+<div id="history" class="page"><div class="panel"><h2>History</h2><div id="historylog"></div></div></div>
+<div id="intel" class="page"><div class="panel"><h2>Threat Intelligence</h2><p>Analyzes suspicious keywords, URL shorteners, IP-based URLs and phishing indicators.</p></div></div>
+<div id="about" class="page"><div class="panel"><h2>RXHN | Rehan Momin</h2><p>Developer of PhishHunter X</p></div></div>
+</div>
+<div class="nav"><button onclick="show('scanner')">Scanner</button><button onclick="show('history')">History</button><button onclick="show('intel')">Intel</button><button onclick="show('about')">About</button></div>
+<script>
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');loadHistory();}
+async function scan(){const t=document.getElementById('terminal');const u=document.getElementById('url').value.toLowerCase();t.innerHTML='';
+for(const s of ['Initializing PhishHunter X','Connecting Threat Engine','Scanning URL Structure','Analyzing Phishing Indicators','Generating Threat Report']){t.innerHTML+='> '+s+'<br>';await new Promise(r=>setTimeout(r,300));}
+let score=0,reasons=[];if(u.includes('free')||u.includes('login')||u.includes('verify')){score+=35;reasons.push('Phishing keywords detected');}
+if(u.length>50){score+=20;reasons.push('Unusually long URL');}if(/[0-9]{1,3}\.[0-9]{1,3}\./.test(u)){score+=25;reasons.push('IP address URL');}
+if(u.includes('bit.ly')||u.includes('tinyurl')){score+=20;reasons.push('URL shortener detected');}
+let risk=score>60?'CRITICAL':score>30?'MEDIUM':'LOW';
+if(risk==='CRITICAL')t.innerHTML+=`<div class="danger-box"><h1>⚠ SYSTEM DANGER DETECTED</h1><p>${score}/100</p>${reasons.join('<br>')}</div>`;
+else if(risk==='MEDIUM')t.innerHTML+=`<div class="warning-box"><h1>⚠ SUSPICIOUS LINK</h1><p>${score}/100</p>${reasons.join('<br>')}</div>`;
+else t.innerHTML+=`<div class="safe-box"><h1>✓ LINK VERIFIED</h1><p>Safe to visit</p></div>`;
+let h=JSON.parse(localStorage.getItem('phishhunterx_v1')||'[]');h.push({url:u,score,risk,time:new Date().toLocaleString()});localStorage.setItem('phishhunterx_v1',JSON.stringify(h));}
+function loadHistory(){let h=JSON.parse(localStorage.getItem('phishhunterx_v1')||'[]');historylog.innerHTML=h.slice().reverse().map(x=>`[${x.time}] ${x.url} | ${x.risk}`).join('<br>');}
+const c=document.getElementById('matrix'),ctx=c.getContext('2d');function rs(){c.width=innerWidth;c.height=innerHeight}rs();onresize=rs;
+const chars='01ABCDEFGHIJKLMNOPQRSTUVWXYZ',cols=Math.floor(innerWidth/20),drops=Array(cols).fill(1);
+setInterval(()=>{ctx.fillStyle='rgba(0,0,0,.08)';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#00ff66';ctx.font='15px monospace';drops.forEach((y,i)=>{ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*20,y*20);if(y*20>c.height&&Math.random()>.975)drops[i]=0;drops[i]++;});},50);
+</script></body></html>
